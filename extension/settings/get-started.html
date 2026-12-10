@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Get started: Familiar</title>
+<link rel="stylesheet" href="settings.css">
+<style>
+  .gs-row { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 0.25rem 0.75rem; align-items: start; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+  .gs-row:last-child { border-bottom: 0; }
+  .gs-dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-top: 0.3rem; background: var(--bad); }
+  .gs-row[data-state="ok"] .gs-dot { background: var(--ok); }
+  .gs-row[data-state="optional"] .gs-dot { background: var(--muted); }
+  .gs-row[data-state="checking"] .gs-dot { background: var(--line); }
+  .gs-title { font-weight: 600; }
+  .gs-why, .gs-detail { color: var(--muted); }
+  .gs-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+  .gs-extra { grid-column: 2 / 4; }
+  .gs-extra ul { margin: 0.25rem 0; padding-left: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Get started</h1>
+  <p class="sub" id="summary">Checking...</p>
+  <div class="card" id="rows"></div>
+  <p class="hint">Each row is checked live; a green row needs nothing. The other settings pages hold the rest (see the bar above).</p>
+  <h2>Move your settings</h2>
+  <div class="card" id="transfer">
+    <p>Export settings saves everything set on these pages (chat model, shortcuts, permissions, sessions) to a file. Import settings puts them back: in another browser profile, on another Mac, or after loading Familiar again.</p>
+    <p class="status warn">The file contains your saved API keys. Keep it private and delete it once imported.</p>
+    <div class="row">
+      <button type="button" id="exportSettings">Export settings</button>
+      <button type="button" id="importSettings" class="sec">Import settings</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="status" id="transferStatus" role="status"></p>
+  </div>
+</div>
+<script type="module" src="get-started.js"></script>
+</body>
+</html>

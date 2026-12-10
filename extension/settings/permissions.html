@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Familiar: permissions and safety</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Permissions and safety</h1>
+  <p class="sub">The default is to act without asking and to block nothing. Every check below is yours to turn on or off. Changes here take effect at once and are never gated.</p>
+
+  <h2>Safety profile</h2>
+  <div class="card">
+    <label for="profile">Profile</label>
+    <select id="profile">
+      <option value="open">open: nothing blocked, nothing asks</option>
+      <option value="standard">standard (default): the classic upload and URL checks</option>
+      <option value="strict">strict: standard, and ask before acting</option>
+    </select>
+    <ul class="hint" id="profileList"></ul>
+    <p class="hint">A profile sets the defaults of the gates on this page and on the Uploads and capture page (credential files, hard links, upload size, file: and javascript: URLs, permission mode, sensitive actions, site changes, injection flags). A gate you set yourself keeps your value. An agent may always make things safer; outside the open profile, loosening needs your approval in a prompt.</p>
+    <p class="hint" id="profileOverrides"></p>
+    <div class="row"><button type="button" id="saveProfile">Save profile</button><button type="button" id="clearOverrides">Let every gate follow the profile</button><span class="status" id="profileStatus"></span></div>
+  </div>
+
+  <h2 class="danger-title">Dangerous: bypass all gates</h2>
+  <div class="card danger">
+    <label for="bypassPhrase">To turn either switch on, first type <strong>turn off every safety check</strong> here:</label>
+    <input type="text" id="bypassPhrase" autocomplete="off" spellcheck="false" aria-label="Confirmation phrase">
+    <label class="inline"><input type="checkbox" id="bypassAllow"> Let a session started with <code>--dangerously-bypass</code> bypass every gate</label>
+    <p class="hint">Off by default. Any program on this computer can start an MCP server with that flag, so the flag alone does nothing: until you allow it here, such a session runs with the normal safety settings and is told so.</p>
+    <label class="inline"><input type="checkbox" id="bypass"> Bypass every gate for every session</label>
+    <p class="hint">While this is on, every agent may act on any tab in this browser (including your own tabs and other sessions' tabs), with no permission prompts, no untrusted-content markers, no upload or URL checks and every limit at its maximum. Only Familiar's own pages stay off limits. An agent can never turn this on. The toolbar icon shows a red "!" while any bypass is on.</p>
+    <div class="row"><span class="status" id="bypassStatus"></span></div>
+  </div>
+
+  <details class="advanced">
+    <summary>Advanced: permission modes and safety checks (the safety profile above sets them)</summary>
+  <h3>Permission mode</h3>
+  <div class="card">
+    <label for="mode">For MCP clients (pi, Claude Code, any agent)</label>
+    <select id="mode">
+      <option value="skip">Act without asking</option>
+      <option value="ask">Ask before acting</option>
+      <option value="plan">Follow an approved plan</option>
+    </select>
+    <p class="hint">Ask before acting: the first action on each new site opens a prompt. Follow an approved plan: the agent shows its plan (update_plan) once and may then act on those sites.</p>
+
+    <label for="panelMode">For the in-browser side panel model</label>
+    <select id="panelMode">
+      <option value="inherit">Same as above</option>
+      <option value="skip">Act without asking</option>
+      <option value="ask">Ask before acting</option>
+      <option value="plan">Follow an approved plan (acts like Ask before acting in the panel)</option>
+    </select>
+
+    <label for="policy">Which sites may be used</label>
+    <select id="policy">
+      <option value="open">Any site, subject to the mode above</option>
+      <option value="allowlist">Only sites I set to Allow below</option>
+    </select>
+
+    <label for="timeout">Seconds a call waits for your answer (5 to 40)</label>
+    <input type="number" id="timeout" min="5" max="40" step="1">
+    <p class="hint">After this the agent gets "permission required" and the prompt stays open. Answer it, and the agent's next try goes through.</p>
+    <div class="row"><button type="button" id="saveMode">Save</button><span class="status" id="modeStatus"></span></div>
+  </div>
+
+  <h3>Safety checks</h3>
+  <div class="card">
+    <label class="inline"><input type="checkbox" id="sensitive"> Ask again for sensitive actions on allowed sites (ask and plan mode only)</label>
+    <label for="words">Words that make a click sensitive (comma separated)</label>
+    <textarea id="words" rows="3"></textarea>
+    <label for="dcc">When a tab moved to another site since the last action</label>
+    <select id="dcc">
+      <option value="off">Do nothing</option>
+      <option value="warn">Tell the agent in the result</option>
+      <option value="ask">Ask me</option>
+    </select>
+    <label class="inline"><input type="checkbox" id="markers"> Mark page text as untrusted content (output only, never blocks)</label>
+    <label class="inline"><input type="checkbox" id="reminder"> Add a one-line reminder after marked page text</label>
+    <label for="flagging">Instruction-like text found in pages</label>
+    <select id="flagging">
+      <option value="off">Ignore</option>
+      <option value="warn">Point it out to the agent</option>
+      <option value="redact">Point it out and cut it from the text</option>
+    </select>
+    <label class="inline"><input type="checkbox" id="llmCheck"> Ask the chat model for a second opinion on flagged text (uses the Chat model settings; can only clear false alarms)</label>
+    <p class="hint">Marking and pointing out are on by default because a small local model follows instructions planted in web pages more readily than a large one. They are heuristics, not a guarantee.</p>
+    <div class="row"><button type="button" id="saveSafety">Save</button><span class="status" id="safetyStatus"></span></div>
+  </div>
+
+  </details>
+
+  <h2>Sites</h2>
+  <div class="card">
+    <p class="hint">A rule for example.com also covers its subdomains; a rule for a subdomain wins over its parent. Empty by default: no site is blocked unless you add it.</p>
+    <table>
+      <thead><tr><th>Site</th><th>Rule</th><th>Added</th><th></th></tr></thead>
+      <tbody id="sites"></tbody>
+    </table>
+    <div class="row">
+      <input type="text" id="newHost" placeholder="example.com" style="flex:1; min-width:180px">
+      <select id="newDecision" style="width:auto">
+        <option value="allow">Allow</option>
+        <option value="ask">Ask every time</option>
+        <option value="deny">Block</option>
+      </select>
+      <button type="button" id="addSite">Add</button>
+      <span class="status" id="siteStatus"></span>
+    </div>
+  </div>
+
+  <h2>Waiting for your answer</h2>
+  <div class="card"><div id="pending"></div></div>
+
+  <h2>Decision history</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>When</th><th>Site</th><th>Action</th><th>Decision</th><th>Session</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+    <div class="row"><button type="button" class="danger" id="clearHistory">Clear history</button></div>
+  </div>
+</div>
+<script type="module" src="permissions.js"></script>
+</body>
+</html>

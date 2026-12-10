@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Familiar settings: chat model</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Chat model</h1>
+  <p class="sub">The OpenAI-compatible endpoint the side panel chat talks to. MCP clients (pi, Claude Code) do not use these settings.</p>
+
+  <form id="llm-form" novalidate>
+    <div class="card">
+      <h2>Endpoint</h2>
+      <label for="baseUrl">Base URL</label>
+      <input type="url" id="baseUrl" autocomplete="off" spellcheck="false">
+      <p class="hint">The part before /chat/completions, for example http://127.0.0.1:8080/v1 for a local llama.cpp, LM Studio or vLLM server.</p>
+
+      <label for="model">Model</label>
+      <input type="text" id="model" list="model-list" autocomplete="off" spellcheck="false">
+      <datalist id="model-list"></datalist>
+
+      <label for="apiKey">API key</label>
+      <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="Type a new key to replace the saved one">
+      <p class="hint">Saved key: <span id="key-state" class="pill">not set</span>. Sent as "Authorization: Bearer" only when set. It is never shown again after saving.</p>
+      <div class="row">
+        <button type="button" id="remove-key" class="danger">Remove key</button>
+      </div>
+      <p id="key-warning" class="status warn" role="status" hidden></p>
+
+      <div class="row">
+        <button type="button" id="test">Test connection</button>
+        <button type="submit" id="save-top">Save</button>
+        <span id="test-status" class="status" role="status"></span>
+      </div>
+      <p id="unsaved-top" class="status warn" role="status" hidden>Unsaved changes: press Save to use them in the chat.</p>
+      <ul id="test-models" class="mono"></ul>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced: replies, limits and tool calling</summary>
+    <div class="card">
+      <h2>Replies and limits</h2>
+      <label for="temperature">Temperature</label>
+      <input type="number" id="temperature" min="0" max="2" step="0.05">
+
+      <label for="maxTokens">Max tokens per reply</label>
+      <input type="number" id="maxTokens" min="64" step="1">
+
+      <label for="contextTokens">Context window (tokens)</label>
+      <input type="number" id="contextTokens" min="2048" step="1">
+      <p class="hint">The model's real window. The default 32768 is conservative: raise it to what your server is configured for, and the chat keeps more of the conversation and page text.</p>
+
+      <label for="maxSteps">Tool calls per message (step limit)</label>
+      <input type="range" id="maxSteps" min="0" max="1000" step="1" list="maxSteps-ticks">
+      <datalist id="maxSteps-ticks">
+        <option value="0"></option>
+        <option value="30"></option>
+        <option value="100"></option>
+        <option value="250"></option>
+        <option value="500"></option>
+        <option value="1000"></option>
+      </datalist>
+      <output id="maxSteps-out" for="maxSteps"></output>
+      <p class="hint">Drag it: it saves as soon as you let go. 0 means no limit at all; the chat then runs until it answers or you stop it.</p>
+
+      <label for="requestTimeoutS">Request timeout (seconds)</label>
+      <input type="number" id="requestTimeoutS" min="5" max="3600" step="1">
+
+      <label for="toolMode">Tool calling</label>
+      <select id="toolMode">
+        <option value="auto">auto: native tool calls, falling back to tool calls written in the text</option>
+        <option value="native">native: the server's tool calling only</option>
+        <option value="json">json: tools described in the prompt, calls written in the text</option>
+      </select>
+    </div>
+
+    </details>
+
+    <div class="card">
+      <h2>What the model may do</h2>
+      <label class="inline"><input type="checkbox" id="vision"> Vision: offer screenshots and send them to the model</label>
+      <label class="inline"><input type="checkbox" id="allowJavascript"> Offer the run_javascript tool</label>
+      <label class="inline"><input type="checkbox" id="saveHistory"> Save conversations (last 20, in this browser profile)</label>
+
+      <details class="advanced">
+        <summary>Advanced: extra instructions for the system prompt</summary>
+        <label for="systemPromptExtra">Extra instructions for the system prompt</label>
+        <textarea id="systemPromptExtra" spellcheck="true"></textarea>
+      </details>
+    </div>
+
+    <div class="row">
+      <button type="submit" id="save">Save</button>
+      <button type="button" id="reset" class="sec">Reset to defaults</button>
+      <button type="button" id="open-panel" class="sec">Open side panel</button>
+      <button type="button" id="clear-history" class="danger">Clear saved conversations</button>
+      <span id="save-status" class="status" role="status"></span>
+    </div>
+    <p id="unsaved" class="status warn" role="status" hidden>Unsaved changes: press Save to use them in the chat.</p>
+  </form>
+
+  <div class="card">
+    <h2>What leaves the browser</h2>
+    <p>When you chat, the conversation, the page text and element lists the model reads and, with vision on, screenshots are sent to the base URL above and nowhere else. The key goes only to that address, in the Authorization header. Redirects are refused, so the key cannot follow one to another host.</p>
+    <p class="hint">The key is stored in plain text in this browser profile (chrome.storage.local), readable by this extension's own pages only: web pages and content scripts cannot read it.</p>
+  </div>
+</div>
+<script type="module" src="llm.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+/* Look and feel for the Familiar settings pages, the permission prompt and the
+   side panel. Only custom properties are shared with other style sheets; the
+   values below are Familiar's own slate and teal scheme. */
+
+/* Colour tokens: light first, then the dark override. */
+:root {
+  color-scheme: light dark;
+  --bg: #f3f5f8;
+  --panel: #ffffff;
+  --ink: #20242c;
+  --muted: #626a77;
+  --line: #d8dde5;
+  --accent: #1f6f8b;
+  --warn: #9a6400;
+  --bad: #c0392b;
+  --ok: #237a4b;
+  --mono: "SF Mono", Consolas, "Liberation Mono", monospace;
+  --radius: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111418;
+    --panel: #191d23;
+    --ink: #e4e7ec;
+    --muted: #949ba6;
+    --line: #2d333c;
+    --accent: #5fb3d0;
+    --warn: #e0ad4a;
+    --bad: #f07a6a;
+    --ok: #5cc98d;
+  }
+}
+
+/* Page frame */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--ink); font: 400 0.875rem/1.5 system-ui, sans-serif; }
+.wrap { width: min(100%, 880px); margin-inline: auto; padding: 1.5rem 1.25rem 4rem; }
+a { color: var(--accent); }
+
+/* Headings and lead text */
+h1 { margin: 0 0 0.25rem; font-size: 1.3rem; font-weight: 650; }
+h2 {
+  margin: 1.75rem 0 0.6rem; color: var(--muted);
+  font-size: 0.78rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase;
+}
+.sub { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.82rem; }
+.hint { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.75rem; }
+.empty { padding: 0.6rem 0; color: var(--muted); font-style: italic; }
+
+/* Page-to-page navigation */
+nav.familiar-nav { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: 0.4rem; margin-bottom: 1.4rem; font-size: 0.82rem; }
+nav.familiar-nav a { padding-block: 0.2rem; text-decoration: none; border-bottom: 2px solid transparent; }
+nav.familiar-nav a[aria-current="page"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--accent); }
+nav.familiar-nav a.missing { color: var(--muted); text-decoration: line-through; pointer-events: none; }
+
+/* Boxes */
+.card { margin-bottom: 0.9rem; padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.pill { display: inline-block; padding: 0 0.5rem; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 1rem; }
+
+/* Form controls */
+label { display: block; margin: 0.75rem 0 0.35rem; font-weight: 650; }
+label.inline { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0; font-weight: 400; }
+:is(input[type=text], input[type=password], input[type=url], input[type=number], select, textarea) {
+  width: 100%; padding: 0.5rem 0.7rem; color: var(--ink); background: var(--bg);
+  font: inherit; border: 1px solid var(--line); border-radius: calc(var(--radius) - 2px);
+}
+textarea { min-height: 6rem; resize: vertical; font-family: var(--mono); font-size: 0.78rem; }
+
+/* Buttons: filled by default, outlined for secondary and destructive ones */
+button {
+  padding: 0.45rem 0.9rem; color: #fff; background: var(--accent); cursor: pointer;
+  font: inherit; font-weight: 650; border: 1px solid var(--accent); border-radius: calc(var(--radius) - 2px);
+}
+button.sec { color: var(--ink); background: none; border-color: var(--line); }
+button.danger { color: var(--bad); background: none; border-color: currentColor; }
+button[disabled] { cursor: not-allowed; opacity: 0.5; }
+:is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Inline state messages */
+.status { font-size: 0.82rem; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.err { color: var(--bad); }
+
+/* Tables and code */
+table { width: 100%; font-size: 0.82rem; border-collapse: collapse; }
+:is(th, td) { padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 0.75rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; }
+:is(code, .mono) { font-family: var(--mono); font-size: 0.75rem; }
+.card.danger { border: 2px solid #c00000; background: rgba(192, 0, 0, 0.06); }
+h2.danger-title { color: #c00000; }
+
+/* Settings most people never change: folded under "Advanced", one click away. */
+details.advanced { margin: 1rem 0; }
+details.advanced > summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 0.4rem 0; }
+details.advanced[open] > summary { color: var(--ink); }

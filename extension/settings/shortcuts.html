@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shortcuts: Familiar settings</title>
+<link rel="stylesheet" href="settings.css">
+<style>
+  .note { border-left: 3px solid var(--warn); padding: 8px 12px; background: var(--panel); border-radius: 6px; font-size: 13px; margin: 0 0 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
+  @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .fielderr { color: var(--bad); font-size: 12px; margin: 4px 0 0; min-height: 0; }
+  ul.problems { color: var(--bad); font-size: 13px; margin: 10px 0 0; padding-left: 18px; }
+  td.actions { white-space: nowrap; text-align: right; }
+  td.actions button { padding: 4px 10px; font-size: 12px; margin-left: 4px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); } .running { color: var(--warn); }
+  #runBox .row input { max-width: 320px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Shortcuts</h1>
+  <p class="sub">Saved prompts and fixed tool-step workflows. Agents list them with <code>shortcuts_list</code> and run them with <code>shortcuts_execute</code>. A shortcut with steps replays its tool calls without any model.</p>
+  <p class="note" id="scheduleNote">Schedules only run while the browser is open. A run that falls in a time the browser was closed or asleep is skipped and shown as missed in the history; it is not made up later. The next one is scheduled as usual.</p>
+
+  <h2>Saved shortcuts</h2>
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <button id="newBtn" type="button">New shortcut</button>
+      <button id="exportBtn" class="sec" type="button">Export JSON</button>
+      <button id="importBtn" class="sec" type="button">Import JSON</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <span id="listStatus" class="status"></span>
+    </div>
+    <ul id="importReport" class="problems" hidden></ul>
+    <table id="list" style="margin-top:12px">
+      <thead><tr><th>Command</th><th>What it does</th><th>Schedule</th><th></th></tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <div id="listEmpty" class="empty" hidden>No shortcuts yet. Create one here, save one from a recording (Recorder and audits), or let an agent save one with shortcuts_save.</div>
+  </div>
+
+  <div id="runBox" class="card" hidden>
+    <strong id="runTitle"></strong>
+    <p class="hint">Run now works like a schedule firing: it uses its own tab (session <code>shortcuts:manual</code>), not the tab you are looking at.</p>
+    <div id="runInputs"></div>
+    <div class="row">
+      <button id="runStart" type="button">Start</button>
+      <button id="runCancel" class="sec" type="button">Close</button>
+      <span id="runStatus" class="status"></span>
+    </div>
+  </div>
+
+  <div id="editor" class="card" hidden>
+    <h2 id="editorTitle" style="margin-top:0">New shortcut</h2>
+    <p id="editorNote" class="hint"></p>
+    <div class="grid2">
+      <div>
+        <label for="fCommand">Command</label>
+        <input id="fCommand" type="text" placeholder="search-shop" autocomplete="off" spellcheck="false">
+        <p class="hint">Lower-case letters, digits, - and _. Run as /command.</p>
+      </div>
+      <div>
+        <label for="fUrl">Start URL (optional)</label>
+        <input id="fUrl" type="url" placeholder="https://..." autocomplete="off">
+        <p class="hint">Opened before the shortcut runs. http or https only.</p>
+      </div>
+    </div>
+    <label for="fDescription">Description</label>
+    <input id="fDescription" type="text" placeholder="One line saying what it does">
+
+    <label for="fPrompt">Prompt (for a model)</label>
+    <textarea id="fPrompt" placeholder="Instructions for the agent or the in-browser model. Use {{name}} for inputs."></textarea>
+
+    <label for="fSteps">Steps (JSON list of tool calls, runs without a model)</label>
+    <textarea id="fSteps" spellcheck="false" placeholder='[{"name": "navigate", "input": {"url": "https://example.com/?q={{term}}"}}, {"name": "get_page_text", "input": {}}]'></textarea>
+    <p id="stepsErr" class="fielderr"></p>
+    <p class="hint">Each step is one tool call. tabId is filled in for you ({{tabId}} also works). When a shortcut has steps, they run and the prompt is not used.</p>
+
+    <label for="fInputs">Inputs (JSON list)</label>
+    <textarea id="fInputs" spellcheck="false" placeholder='[{"name": "term", "description": "what to search for", "default": "shoes"}]'></textarea>
+    <p id="inputsErr" class="fielderr"></p>
+
+    <h2>Schedule</h2>
+    <div class="grid3">
+      <div>
+        <label for="fKind">Repeat</label>
+        <select id="fKind">
+          <option value="">No schedule</option>
+          <option value="once">Once</option>
+          <option value="daily">Every day</option>
+          <option value="weekly">Every week</option>
+          <option value="monthly">Every month</option>
+          <option value="yearly">Every year</option>
+        </select>
+      </div>
+      <div>
+        <label for="fTime">Time</label>
+        <input id="fTime" type="time" value="09:00">
+      </div>
+      <div>
+        <label class="inline" style="margin-top:36px"><input id="fEnabled" type="checkbox" checked> Enabled</label>
+      </div>
+      <div data-for="once">
+        <label for="fDate">Date</label>
+        <input id="fDate" type="date">
+      </div>
+      <div data-for="weekly">
+        <label for="fWeekday">Weekday</label>
+        <select id="fWeekday"></select>
+      </div>
+      <div data-for="monthly yearly">
+        <label for="fDay">Day of month</label>
+        <input id="fDay" type="number" min="1" max="31" value="1">
+      </div>
+      <div data-for="yearly">
+        <label for="fMonth">Month</label>
+        <input id="fMonth" type="number" min="1" max="12" value="1">
+      </div>
+    </div>
+    <p id="scheduleInfo" class="hint"></p>
+    <p class="hint">A day past the end of a month runs on its last day. Local time. Runs only while the browser is open.</p>
+
+    <ul id="problems" class="problems" hidden></ul>
+    <div class="row">
+      <button id="saveBtn" type="button">Save</button>
+      <button id="cancelBtn" class="sec" type="button">Cancel</button>
+      <span id="editorStatus" class="status"></span>
+    </div>
+  </div>
+
+  <h2>Run history</h2>
+  <p id="notifyNote" class="status warn" role="status" hidden></p>
+  <div class="card">
+    <table>
+      <thead><tr><th>When</th><th>Shortcut</th><th>How</th><th>Outcome</th></tr></thead>
+      <tbody id="runsBody"></tbody>
+    </table>
+    <div id="runsEmpty" class="empty" hidden>No runs yet.</div>
+    <div class="row"><button id="clearRuns" class="sec" type="button">Clear history</button></div>
+  </div>
+</div>
+<script type="module" src="shortcuts.js"></script>
+</body>
+</html>

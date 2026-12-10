@@ -1,0 +1,22 @@
+{
+  "name": "familiar-codemode-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Familiar code mode: the local workerd sandbox behind execute_code",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "Heretik (https://heretik.io)",
+  "homepage": "https://heretik.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Heretikio/familiar.git"
+  },
+  "bugs": "https://github.com/Heretikio/familiar/issues",
+  "type": "module",
+  "main": "worker.js",
+  "dependencies": {
+    "@cloudflare/codemode": "^0.5.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

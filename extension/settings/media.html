@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Uploads and capture: Familiar settings</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Uploads and capture</h1>
+  <p class="sub">Which files an agent may upload, how big screenshots are, how images reach the model, and GIF recording. Changes apply at once to every tab.</p>
+
+  <h2>File uploads</h2>
+  <div class="card">
+    <p class="hint" id="protected-note">Their defaults come from the safety profile (Permissions page). Outside the open profile an agent cannot loosen these upload settings without your approval; it may always tighten them.</p>
+    <label class="inline"><input type="checkbox" id="upload_block_credentials"> Refuse credential-like files (recommended)</label>
+    <p class="hint">On in the standard and strict profiles, off in the open one. The full list of what it refuses is below.</p>
+
+    <label for="upload_roots">Allowed folders (optional)</label>
+    <textarea id="upload_roots" spellcheck="false" placeholder="/Users/me/Documents/to-share"></textarea>
+    <p class="hint">Absolute folders (or ~/folder for your home folder), one per line or comma-separated. Empty allows any folder. Symlinks are resolved before the check.</p>
+
+    <label for="upload_blocked_dirs">Blocked folders</label>
+    <textarea id="upload_blocked_dirs" spellcheck="false" placeholder="/Users/me/.ssh"></textarea>
+    <p class="hint">Absolute folders (or ~/folder) that are always refused. Add any folder where you keep keys or secrets under names the list below cannot predict. An entry that is not absolute stops every upload until it is fixed.</p>
+
+    <label for="upload_max_mb">Largest upload per call (MB, 1 to 200)</label>
+    <input type="number" id="upload_max_mb" min="1" max="200" step="1">
+
+    <label class="inline"><input type="checkbox" id="upload_allow_hardlinks"> Allow files with more than one hard link</label>
+  </div>
+
+  <h2>Refused when "Refuse credential-like files" is on</h2>
+  <div class="card">
+    <ul id="credential-rules"></ul>
+    <p class="hint">Read-only. Names are compared without regard to letter case, on the real path after symlinks are resolved.</p>
+  </div>
+
+  <h2>Screenshots</h2>
+  <div class="card">
+    <label for="screenshot_scale">Default scale (0.1 to 1)</label>
+    <input type="number" id="screenshot_scale" min="0.1" max="1" step="0.05">
+    <p class="hint">1 is full size. 0.5 returns half the width and height, about a quarter of the image tokens. Click coordinates always stay in the full viewport frame.</p>
+
+    <label for="screenshot_quality">JPEG quality of scaled screenshots and zooms (10 to 90)</label>
+    <input type="number" id="screenshot_quality" min="10" max="90" step="1">
+
+    <label for="screenshot_ttl_s">Screenshot IDs usable by upload_image for (seconds, 30 to 3600)</label>
+    <input type="number" id="screenshot_ttl_s" min="30" max="3600" step="10">
+
+    <label class="inline"><input type="checkbox" id="screenshot_scroll_offset"> Captures follow the page's scroll position (turn off only if a screenshot of a scrolled page shows the wrong part of the page)</label>
+
+    <label for="image_results">Images in tool results</label>
+    <select id="image_results">
+      <option value="inline">Inline (default)</option>
+      <option value="path">Saved to disk, path returned</option>
+      <option value="omit">Omitted</option>
+    </select>
+    <p class="hint">"Saved to disk" writes to ~/.config/familiar/screenshots, which is never cleaned up automatically.</p>
+  </div>
+
+  <h2>GIF recording</h2>
+  <div class="card">
+    <label for="gif_max_frames">Frames kept per recording (2 to 500)</label>
+    <input type="number" id="gif_max_frames" min="2" max="500" step="1">
+    <label for="gif_max_width">GIF width in pixels (240 to 1600)</label>
+    <input type="number" id="gif_max_width" min="240" max="1600" step="10">
+    <p class="hint">Exported GIFs are saved under ~/.config/familiar/gifs.</p>
+  </div>
+
+  <div class="row">
+    <button id="save">Save</button>
+    <button id="reset" class="sec">Restore defaults</button>
+    <span id="status" class="status"></span>
+  </div>
+</div>
+<script type="module" src="media.js"></script>
+</body>
+</html>

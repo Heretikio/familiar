@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familiar chat</title>
+<link rel="stylesheet" href="../settings/settings.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="panel">
+<header class="ph">
+  <div class="ph-top">
+    <span id="status-dot" class="dot unknown" role="img" aria-label="Model endpoint: not checked yet" title="Model endpoint: not checked yet"></span>
+    <div class="tabinfo">
+      <div id="tab-title" class="tab-title">No tab attached</div>
+      <div id="tab-host" class="tab-host"></div>
+    </div>
+    <button id="new-chat" class="sec small" type="button">New chat</button>
+    <a id="settings-link" class="small-link" href="../settings/llm.html" target="_blank" rel="noopener noreferrer">Settings</a>
+  </div>
+  <div id="key-warning" class="banner warn" role="status" hidden></div>
+  <div id="tab-offer" class="banner" hidden>
+    <span id="tab-offer-text"></span>
+    <button id="use-tab" class="small" type="button">Use this tab</button>
+  </div>
+  <div id="endpoint-note" class="banner err" role="status" hidden>
+    <span id="endpoint-text"></span>
+    <a href="../settings/llm.html" target="_blank" rel="noopener noreferrer">Open the chat model settings</a>
+  </div>
+</header>
+
+<main id="messages" class="messages" aria-live="polite" aria-label="Conversation">
+  <p id="empty-hint" class="empty-hint">Ask something about the attached tab, or give it a task. Type / for your shortcuts.</p>
+</main>
+
+<div id="slash" class="slash" hidden>
+  <div id="slash-list" class="slash-list" role="listbox" aria-label="Shortcuts"></div>
+</div>
+<form id="inputs-form" class="inputs-form" hidden>
+  <div id="inputs-title" class="inputs-title"></div>
+  <div id="inputs-fields"></div>
+  <div class="row">
+    <button id="inputs-insert" type="submit" class="small">Insert</button>
+    <button id="inputs-cancel" type="button" class="sec small">Cancel</button>
+  </div>
+</form>
+
+<footer class="composer">
+  <form id="composer-form">
+    <label for="input" class="sr-only">Message</label>
+    <textarea id="input" rows="3" placeholder="Message. Enter sends, Shift+Enter is a new line, / lists shortcuts." aria-describedby="elapsed"></textarea>
+    <div class="row composer-row">
+      <span id="elapsed" class="status"></span>
+      <button id="stop" class="danger small" type="button" hidden>Stop</button>
+      <button id="send" class="small" type="submit">Send</button>
+    </div>
+  </form>
+  <details class="history">
+    <summary>Saved conversations</summary>
+    <div class="row">
+      <label for="history-select" class="sr-only">Open a saved conversation</label>
+      <select id="history-select"></select>
+      <button id="history-open" class="sec small" type="button">Open</button>
+      <button id="clear-history" class="danger small" type="button">Clear history</button>
+    </div>
+  </details>
+</footer>
+<script type="module" src="panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+#!/bin/sh
+# familiar setup | doctor | update (see host/setup.js)
+here=$(cd "$(dirname "$0")" && pwd)
+exec node "$here/host/setup.js" "$@"

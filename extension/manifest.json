@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Familiar",
+  "short_name": "Familiar",
+  "description": "Familiar by Heretik: lets MCP clients and a built-in side panel agent drive this Chromium browser. Runs locally.",
+  "version": "1.0.0",
+  "homepage_url": "https://heretik.io",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzKQJJoEoTBj53kcscVN4GV0fxCxCHoc3BSM1oLWifwa61y/xhBlQ4db6fWZxs5rUPuMvzv+S2FUWljDY3hUq7AitVcHo13Ra4u+vUGG3pgT8wS40lOWk24W9+rYFYSwgE46ccJA5aN2qcC3MA7eZk1OYksZqMiXc88TpDEjgbv4ztck3iD7jXTdWyaSxFeZcf8Xiv87QzmDRWAoGpZ9sPcoC1yYu4vG4mIqGhhhN4wVG3jwJMLzUL5zFK1AZBiX1OzZR36/2eX4QWogDyz7pudvW4r0wNIqYYuGWhLRddreXCSmJSqnsQp2QUw+aMh3hT+h3XIdweQU+rX8ajgeBAQIDAQAB",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "minimum_chrome_version": "116",
+  "background": { "type": "module", "service_worker": "background.js" },
+  "permissions": [
+    "activeTab", "alarms", "clipboardWrite", "contextMenus", "debugger", "downloads",
+    "nativeMessaging", "notifications", "offscreen", "scripting", "sidePanel", "storage",
+    "tabGroups", "tabs", "windows"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    { "js": ["content.js"], "matches": ["<all_urls>"], "run_at": "document_idle", "all_frames": false },
+    { "js": ["recorder/capture.js"], "matches": ["<all_urls>"], "run_at": "document_start", "all_frames": true }
+  ],
+  "action": {
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" },
+    "default_title": "Familiar: open the chat panel (right-click for Start recording)"
+  },
+  "side_panel": { "default_path": "sidepanel/panel.html" },
+  "options_page": "settings/index.html",
+  "commands": {
+    "open-side-panel": {
+      "suggested_key": { "default": "Ctrl+Shift+F", "mac": "Command+Shift+F" },
+      "description": "Open the Familiar chat side panel"
+    },
+    "toggle-recording": {
+      "description": "Start or stop a Familiar recording"
+    }
+  }
+}

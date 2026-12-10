@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Familiar fixture: strict CSP</title>
+<script src="check.js"></script>
+</head>
+<body>
+<h1>Strict CSP</h1>
+<p>This page allows scripts from its own origin only: no inline scripts and no eval or new Function. Sites such as large social networks send a policy like this one.</p>
+<p>Eval on this page: <span id="eval-status">not checked yet</span></p>
+<ul id="items">
+  <li>one</li>
+  <li>two</li>
+  <li>three</li>
+</ul>
+</body>
+</html>

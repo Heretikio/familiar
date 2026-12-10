@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Familiar settings: page reading</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Page reading and actions</h1>
+  <p class="sub">How much page content the tools return, how browser_batch behaves, what an action reports, and what happens with JavaScript dialogs. These are the same settings an agent can change with set_config; values set here apply to every tab.</p>
+
+  <div class="card">
+    <h2>Local model profile</h2>
+    <p class="hint">Smaller outputs for a small local model: read_page shows interactive elements by default, page reads stop at 12000 characters, and a batch keeps one screenshot.</p>
+    <div class="row">
+      <button id="profile" type="button">Use the local model profile</button>
+      <button id="defaults" type="button" class="sec">Reset to defaults</button>
+    </div>
+  </div>
+
+  <div id="strict-pages" class="card" hidden>
+    <h2>Scripts on strict pages (Firefox)</h2>
+    <p class="hint">Some sites send a security policy (CSP) that forbids eval. Firefox gives extensions no debugger, so Familiar runs javascript_tool with eval there, and such a page refuses it. Allow user scripts and Familiar runs the code as a script of its own instead, which the page's policy does not cover. You can also change this in about:addons, Familiar, Permissions. Chromium browsers need nothing here.</p>
+    <div class="row">
+      <button id="user-scripts-toggle" type="button">Allow user scripts</button>
+      <span id="user-scripts-status" class="status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <form id="form" class="card" novalidate>
+    <div id="fields"></div>
+    <div class="row">
+      <button id="save" type="submit">Save</button>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+</div>
+<script type="module" src="agent.js"></script>
+</body>
+</html>

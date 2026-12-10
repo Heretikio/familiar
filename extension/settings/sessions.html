@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sessions and browsers: Familiar</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<div class="wrap">
+  <div id="connect" class="card" hidden>
+    <h1>Use this browser?</h1>
+    <p id="connect-text" class="sub"></p>
+    <p id="connect-this"></p>
+    <div class="row">
+      <button id="connect-accept" type="button">Use this browser</button>
+      <span id="connect-status" class="status"></span>
+    </div>
+  </div>
+
+  <div id="main">
+    <h1>Sessions and browsers</h1>
+    <p class="sub">Each MCP session (a coding agent, the side panel, a scheduled run) gets its own tab group and cannot use another live session's tabs.</p>
+
+    <h2>This browser</h2>
+    <div class="card">
+      <label for="display-name">Browser name</label>
+      <input id="display-name" type="text" maxlength="60" autocomplete="off">
+      <p class="hint">Shown by list_connected_browsers and in the "Use this browser?" window. Give each browser profile its own name (for example "Chrome work"): profiles that share a name are only told apart as "Chrome (profile 2)" and so on.</p>
+      <div class="row">
+        <button id="save-name" type="button">Save name</button>
+        <span id="name-status" class="status"></span>
+      </div>
+      <p class="hint">Device id: <span id="device-id" class="mono"></span></p>
+      <p class="hint">Native host: <span id="native" class="pill"></span></p>
+    </div>
+
+    <h2>Session tab groups</h2>
+    <div class="card">
+      <label for="session_window">Where agent tabs open</label>
+      <select id="session_window" data-setting="session_window" data-kind="string">
+        <option value="current">Open agent tabs in my current window (default)</option>
+        <option value="shared">Open agent tabs in one shared agent window</option>
+      </select>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced: isolation, cleanup and guards</summary>
+    <h3>Session tab groups</h3>
+    <div class="card">
+      <label for="session_isolation">Isolation</label>
+      <select id="session_isolation" data-setting="session_isolation" data-kind="string">
+        <option value="per_session">One group per session (default)</option>
+        <option value="shared">One shared MCP group for every session</option>
+      </select>
+
+      <label for="session_tab_cleanup">When a session ends</label>
+      <select id="session_tab_cleanup" data-setting="session_tab_cleanup" data-kind="string">
+        <option value="collapse">Collapse its group and mark it ended (default)</option>
+        <option value="keep">Keep its group as it is</option>
+        <option value="close">Close its tabs</option>
+      </select>
+      <p class="hint">Tabs you handed over from the side panel are never closed or collapsed: they leave the group and stay where they are.</p>
+
+      <label for="session_cleanup_grace_s">Wait before cleaning up (seconds, 0 to 600)</label>
+      <input id="session_cleanup_grace_s" type="number" min="0" max="600" step="1" data-setting="session_cleanup_grace_s" data-kind="number">
+
+      <label class="inline"><input id="session_activity_indicator" type="checkbox" data-setting="session_activity_indicator" data-kind="boolean"> Colour a group yellow while its agent works</label>
+    </div>
+
+    <h3>Guards</h3>
+    <div class="card">
+      <label class="inline"><input id="protect_own_pages" type="checkbox" data-setting="protect_own_pages" data-kind="boolean"> Refuse every tool on Familiar's own pages (recommended)</label>
+      <p class="hint">On these pages a click could approve a permission prompt, and a script could read the stored key and change every setting.</p>
+      <label class="inline"><input id="navigate_file_urls" type="checkbox" data-setting="navigate_file_urls" data-kind="boolean"> Allow navigate to open file: URLs</label>
+      <p class="hint">The safety profile sets the default (on in open, off in standard and strict). While on, an agent can read any local file the browser can open.</p>
+      <div class="row"><span id="settings-status" class="status"></span></div>
+    </div>
+
+    </details>
+
+    <h2>Sessions</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Session</th><th>Kind</th><th>State</th><th>Tabs</th></tr></thead>
+        <tbody id="sessions"></tbody>
+      </table>
+      <p id="sessions-empty" class="empty" hidden>No sessions yet.</p>
+      <p id="leftover" class="hint" hidden></p>
+      <div class="row">
+        <button id="tidy" type="button" class="sec">Tidy ended and leftover groups</button>
+        <button id="refresh" type="button" class="sec">Refresh</button>
+        <span id="tidy-status" class="status"></span>
+      </div>
+      <p class="hint">Tidy closes the tabs of every ended session's group, except tabs you handed over and a group you are looking at. In leftover groups (ours by their title, from sessions this browser no longer knows) it closes only blank tabs and tabs on this computer (localhost, 127.0.0.1) and takes every other tab out of the group, so your own pages stay open.</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="sessions.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+// Local sandbox Worker for execute_code. Started by the codemode servers with
+// host/codemode/sidecar.mjs (wrangler's startWorker, no inspector); it never
+// needs to be deployed to Cloudflare.
+{
+  "name": "familiar-codemode",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "worker_loaders": [{ "binding": "LOADER" }]
+}

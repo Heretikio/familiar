@@ -1,0 +1,213 @@
+/* Session audit viewer (Audits tab of recorder/options.html). */
+
+.audit-bar {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+/* Colours come from the host page (recorder/options.html sets them for light
+   and dark), with light fallbacks: text and its background always change
+   together, so a card never shows light text on a light background. */
+.audit-layout {
+  display: grid;
+  /* minmax(0, 1fr): a wide replay must not widen the column and push the
+     transport past the right edge. */
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .audit-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audit-list {
+    max-height: 30vh;
+  }
+}
+
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 80vh;
+  overflow: auto;
+}
+
+.audit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #d0d4da);
+  border-radius: 6px;
+  background: var(--panel, #fff);
+  color: var(--ink, #1d1d1b);
+  cursor: pointer;
+  font: inherit;
+}
+
+.audit-card[aria-current="true"] {
+  border-color: var(--accent, #2563eb);
+  box-shadow: 0 0 0 1px var(--accent, #2563eb) inset;
+  background: color-mix(in srgb, var(--accent, #2563eb) 14%, var(--panel, #fff));
+  color: var(--ink, #1d1d1b);
+}
+
+.audit-chip {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ink, #1d1d1b) 12%, var(--panel, #fff));
+  color: var(--ink, #1d1d1b);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audit-when,
+.audit-counts {
+  font-size: 12px;
+  color: var(--muted, #555560);
+}
+
+.audit-journey {
+  font-size: 13px;
+  color: var(--ink, #1d1d1b);
+  word-break: break-word;
+}
+
+.audit-muted,
+.audit-note,
+.audit-empty {
+  color: var(--muted, #555560);
+}
+
+.audit-error {
+  color: var(--err, #b3261e);
+}
+
+.audit-panel {
+  min-width: 0;
+}
+
+.audit-seg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.audit-seg-title {
+  font-weight: 600;
+}
+
+.audit-seg-url {
+  font-size: 12px;
+  color: var(--muted, #555560);
+  word-break: break-all;
+}
+
+.audit-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: #fff3cd;
+  color: #6b4e00;
+}
+
+.audit-player {
+  min-height: 120px;
+  max-width: 100%;
+  border: 1px solid var(--line, #e0e3e8);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel, #fafbfc);
+}
+
+.audit-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  max-width: 100%;
+}
+
+.audit-transport button {
+  flex: none;
+}
+
+.audit-transport input[type="range"] {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.audit-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ink, #1d1d1b);
+}
+
+.audit-now {
+  font-size: 12px;
+  color: var(--muted, #555560);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.audit-timeline {
+  max-height: 40vh;
+  overflow: auto;
+  border-top: 1px solid var(--line, #e0e3e8);
+  padding-top: 6px;
+}
+
+.audit-group {
+  margin-bottom: 8px;
+  padding-left: 8px;
+  border-left: 3px solid transparent;
+}
+
+.audit-group[data-active="true"] {
+  border-left-color: var(--accent, #2563eb);
+}
+
+.audit-group-head {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted, #555560);
+  margin-bottom: 2px;
+}
+
+.audit-site {
+  font-weight: 600;
+}
+
+.audit-action {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--ink, #1d1d1b);
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.audit-action[data-active="true"] {
+  background: color-mix(in srgb, var(--accent, #2563eb) 22%, var(--panel, #fff));
+  color: var(--ink, #1d1d1b);
+}

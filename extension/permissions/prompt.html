@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Familiar: permission needed</title>
+<link rel="stylesheet" href="../settings/settings.css">
+<style>
+  body { font-size: 13.5px; }
+  .wrap { max-width: 440px; padding: 14px 16px 18px; }
+  h1 { font-size: 16px; margin: 0 0 10px; }
+  h1:focus { outline: none; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; margin: 0 0 10px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .agent { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; margin: 8px 0; }
+  .agent .label { color: var(--muted); font-size: 12px; }
+  .agent .text { overflow-wrap: anywhere; }
+  .why { color: var(--warn); font-size: 12.5px; margin: 6px 0; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .queue { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  ol.approach { margin: 4px 0 8px 18px; padding: 0; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="prompt" aria-live="polite"></main>
+  <p class="queue" id="queue"></p>
+</div>
+<script type="module" src="prompt.js"></script>
+</body>
+</html>

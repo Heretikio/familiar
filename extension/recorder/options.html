@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording settings and audits (Familiar)</title>
+<link rel="stylesheet" href="../vendor/rrweb-player.min.css">
+<style>
+  :root{--bg:#f7f7f5;--panel:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#dcdcd6;--accent:#2563eb;--ok:#15803d;--err:#b91c1c;--warn:#b45309;--rail:56px}
+  @media (prefers-color-scheme:dark){:root{--bg:#161615;--panel:#1f1f1d;--ink:#ececea;--muted:#a1a19b;--line:#36362f;--accent:#60a5fa;--ok:#4ade80;--err:#f87171;--warn:#fbbf24}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:16px;margin:26px 0 8px}
+  a{color:var(--accent)}
+  code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+  .sub{color:var(--muted);margin:0 0 6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card label{display:block;font-weight:600;margin-bottom:4px}
+  .card input[type=text],.card input[type=password]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  button{padding:6px 12px;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+  button.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+  button:disabled{opacity:.55;cursor:default}
+  .status{font-size:13px;color:var(--muted)}
+  .status.ok{color:var(--ok)}
+  .status.err{color:var(--err)}
+  .tabs{display:flex;gap:4px;margin-top:28px;border-bottom:1px solid var(--line)}
+  .tabs button{background:transparent;color:var(--muted);border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0}
+  .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--line);background:var(--panel)}
+  .pane{padding-top:12px}
+  .empty{color:var(--muted);padding:10px 0}
+  .sess{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:0}
+  .sess>summary{cursor:pointer;padding:10px 14px;list-style-position:inside}
+  .sess>summary .rid{font:600 12px ui-monospace,Menlo,monospace}
+  .sess>summary .meta{color:var(--muted);margin-left:6px}
+  .sess>summary .said{display:block;color:var(--muted);font-style:italic;margin-top:2px}
+  .sess .body{padding:0 14px 14px}
+  .warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;margin:8px 0}
+  .pathrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .pathrow code{flex:1 1 300px;word-break:break-all}
+  .copy-ref{padding:5px 10px;font-size:12px}
+  .save-sc{padding:5px 10px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .save-sc:hover{border-color:var(--accent)}
+  audio{width:100%;margin:6px 0}
+  .raw summary{cursor:pointer;color:var(--muted);margin-top:10px}
+  .raw pre,.modal pre{max-height:360px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:11px/1.4 ui-monospace,Menlo,monospace}
+  .tl-head{display:grid;grid-template-columns:var(--rail) 1fr 1fr 1fr;gap:0;font-size:12px;color:var(--muted);margin-top:12px}
+  .tl-head span{padding:0 6px}
+  .tl{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+  .tl .grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+  .tl .tick{position:absolute;left:4px;font-size:10px;color:var(--muted)}
+  .tl .item{position:absolute;overflow:hidden;border-radius:5px;padding:2px 6px;font-size:12px;cursor:pointer;border:1px solid var(--line);background:var(--panel);text-align:left;color:var(--ink)}
+  .tl .item:hover{border-color:var(--accent)}
+  .tl .mark{white-space:nowrap;text-overflow:ellipsis}
+  .tl .mark.inferred{border-style:dashed;color:var(--muted)}
+  .tl .mark.suppressed{border-color:var(--warn)}
+  .tl .gesture{padding:0}
+  .tl .gesture.plain{background:var(--accent)}
+  .tl .gesture canvas{display:block;width:100%;height:100%}
+  .tl .utter{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;white-space:normal;line-height:16px}
+  .modal{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+  .modal[hidden]{display:none}
+  .modal .shade{position:fixed;top:0;right:0;bottom:0;left:0;background:#0c0e1299}
+  .modal .dialog{position:relative;max-width:820px;width:100%;max-height:calc(100vh - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .modal .close{position:absolute;top:10px;right:10px}
+  .modal dl{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin:8px 0}
+  .modal dt{color:var(--muted)}
+  .modal dd{margin:0;word-break:break-word}
+  .modal canvas,.modal img{max-width:100%;border:1px solid var(--line);border-radius:6px;margin-top:8px}
+  .audit-layout{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:14px;margin-top:10px}
+  #auditDetail{min-width:0}
+  @media (max-width:860px){.audit-layout{grid-template-columns:minmax(0,1fr)}}
+  #auditList{display:flex;flex-direction:column;gap:6px}
+  #auditList [aria-current=true]{outline:2px solid var(--accent)}
+  #player{min-height:60px;margin:8px 0;max-width:100%;overflow:hidden}
+  #transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #transport input[type=range]{flex:1 1 160px;min-width:0}
+  #timeline [data-active=true]{border-left:3px solid var(--accent);padding-left:6px}
+  .badge{font-size:11px;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:0 6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Recorder</h1>
+  <p class="sub">Click the extension's toolbar button to start recording a demonstration, and click it again to stop. Talk while you work: your narration is transcribed and saved with what you did, so a coding agent can learn the task from it.</p>
+  <p class="sub"><a href="../settings/index.html">Familiar fork settings</a> (chat model, permissions, uploads, shortcuts, sessions)</p>
+
+  <h2>Transcription API key</h2>
+  <div class="card">
+    <label for="key">API key for the speech-to-text service</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+    <div class="row">
+      <button id="save" type="button">Save and validate</button>
+      <button id="keyToggle" class="sec" type="button">Show key</button>
+      <span id="keyState" class="status"></span>
+    </div>
+    <p class="sub" style="margin:8px 0 0">Saving runs a tiny real transcription first, so a key without credit is caught now rather than after a recording.</p>
+  </div>
+
+  <h2>Transcription endpoint</h2>
+  <div class="card">
+    <label for="tBase">Base URL of an OpenAI-compatible speech-to-text API</label>
+    <input id="tBase" type="text" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+    <label for="tModel" style="margin-top:10px">Model</label>
+    <input id="tModel" type="text" placeholder="whisper-1" autocomplete="off" spellcheck="false">
+    <label style="margin-top:10px;font-weight:400"><input id="tRequireKey" type="checkbox" checked> Requires an API key (turn off for a local server that needs none)</label>
+    <p class="sub" style="margin:6px 0 0">Requests go to <code>&lt;base URL&gt;/audio/transcriptions</code>. A local server (whisper.cpp server, faster-whisper) keeps narration on this machine. The key field above is used for this endpoint too.</p>
+    <p id="tWarn" class="status err" hidden></p>
+    <div class="row">
+      <button id="tSave" type="button">Save endpoint</button>
+      <button id="tReset" class="sec" type="button">Use OpenAI</button>
+      <span id="tStatus" class="status"></span>
+    </div>
+  </div>
+
+  <h2>Microphone</h2>
+  <div class="card">
+    <p class="sub" style="margin:0">Recording happens in a hidden page that cannot ask for the microphone itself, so allow it here once.</p>
+    <div class="row">
+      <button id="micGrant" type="button">Allow microphone</button>
+      <span id="micState" class="status"></span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-audits" type="button" role="tab" aria-selected="false" aria-controls="pane-audits">Audits</button>
+    <button id="tab-recordings" type="button" role="tab" aria-selected="true" aria-controls="pane-recordings">Recordings</button>
+  </div>
+
+  <section id="pane-audits" class="pane" role="tabpanel" aria-labelledby="tab-audits" hidden>
+    <div class="row">
+      <button id="auditRefresh" type="button">Refresh</button>
+      <button id="auditRemove" class="sec" type="button">Remove checked</button>
+    </div>
+    <div class="audit-layout">
+      <div id="auditList"></div>
+      <div id="auditDetail" hidden>
+        <div>
+          <strong id="segTitle"></strong> <span id="segBadge" class="badge" hidden></span>
+          <div id="segUrl" class="sub"></div>
+        </div>
+        <div id="player"></div>
+        <div id="transport" hidden>
+          <button id="playBtn" type="button" aria-label="Play">Play</button>
+          <span id="tNow">0:00</span>
+          <input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Position">
+          <span id="tTotal">0:00</span>
+          <span id="nowTab" class="sub"></span>
+        </div>
+        <div id="timeline"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pane-recordings" class="pane" role="tabpanel" aria-labelledby="tab-recordings">
+    <h2 style="margin-top:6px">Recordings</h2>
+    <div id="sessions"><p class="empty">No recordings yet.</p></div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="shade" data-close></div>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <button class="close sec" type="button" data-close aria-label="Close">Close</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="../vendor/rrweb-player.umd.min.js"></script>
+<script type="module" src="options.js"></script>
+</body>
+</html>

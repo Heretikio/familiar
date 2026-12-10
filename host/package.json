@@ -1,0 +1,23 @@
+{
+  "name": "familiar-host",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Familiar host side: the stdio MCP servers and the browser's native messaging bridge",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "Heretik (https://heretik.io)",
+  "homepage": "https://heretik.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Heretikio/familiar.git"
+  },
+  "bugs": "https://github.com/Heretikio/familiar/issues",
+  "type": "module",
+  "scripts": {
+    "test": "node ../test/run-all.mjs host/"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.24.0"
+  }
+}

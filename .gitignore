@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Files install.sh generates on this machine
+host/native-host-wrapper.sh
+host/native-host-wrapper.bat
+host/io.heretik.familiar.json
+
+# Code mode sandbox build cache (wrangler dev)
+.wrangler/
+
+# Extension packing keys and packages
+extension.pem
+extension.crx
+*.pem
+*.crx
+
+# Local secrets, logs, OS noise
+.env
+*.log
+.DS_Store
+dist/
